@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histopathology</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--teal-light:#22d3ee;--red:#ef4444;--green:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:#0e7490;top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:#0f766e;top:40%;right:-80px;animation-delay:3s;}
+.orb3{width:300px;height:300px;background:#1d4ed8;bottom:10%;left:20%;animation-delay:6s;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;background:rgba(10,22,40,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(14,116,144,.3);padding:10px 20px;}
+.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:5px 14px;border-radius:20px;font-size:.8em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);}
+.pill-c{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;}
+.pill-w{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444;}
+.pill-p{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b;}
+.pill-t{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.4);font-variant-numeric:tabular-nums;}
+.hbtns{margin-inline-start:auto;display:flex;gap:6px;}
+.hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#e2e8f0;border-radius:20px;padding:5px 14px;font-size:.8em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.hbtn:hover{background:rgba(255,255,255,.18);}
+.prog-wrap{flex-basis:100%;background:rgba(255,255,255,.1);border-radius:8px;height:5px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:8px;transition:width .5s;}
+#startScreen{position:relative;z-index:1;max-width:700px;margin:60px auto 0;padding:20px;}
+.start-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(14,116,144,.4);border-radius:24px;padding:44px 40px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+.cross-icon{font-size:3.5em;display:block;text-align:center;margin-bottom:14px;animation:pulse-icon 3s ease-in-out infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(34,211,238,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(34,211,238,.8))}}
+.start-card h1{font-family:'Playfair Display',serif;font-size:2.2em;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal-light);font-size:.95em;margin-bottom:4px;opacity:.85;}
+.by-line{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 28px;}
+.by-line::before,.by-line::after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7));}
+.by-line::after{background:linear-gradient(270deg,transparent,rgba(34,211,238,.7));}
+.by-line .by{color:#94a3b8;font-size:.85em;font-weight:500;letter-spacing:.25em;text-transform:uppercase;}
+.by-line .name{font-family:'Playfair Display',serif;font-size:1.9em;font-weight:900;letter-spacing:.03em;background:linear-gradient(135deg,#ffffff 0%,#22d3ee 60%,#0e7490 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(34,211,238,.45));}
+.section-label{color:#94a3b8;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.filter-btn{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:.85em;font-weight:500;transition:all .2s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--teal-light);color:var(--teal-light);background:rgba(34,211,238,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(14,116,144,.5),rgba(34,211,238,.2));border-color:var(--teal-light);color:var(--teal-light);box-shadow:0 0 14px rgba(34,211,238,.2);}
+.toggles{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.tg{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);cursor:pointer;color:#cbd5e1;font-size:.92em;transition:border-color .2s,background .2s;}
+.tg:hover{border-color:rgba(34,211,238,.5);}
+.tg strong{display:block;color:#fff;font-weight:600;}
+.tg small{color:#94a3b8;font-size:.85em;}
+.tg input{position:absolute;opacity:0;pointer-events:none;}
+.tg .sw{width:46px;height:26px;border-radius:13px;background:rgba(255,255,255,.18);position:relative;flex-shrink:0;transition:background .2s;}
+.tg .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;}
+.tg input:checked+.sw{background:linear-gradient(135deg,var(--teal),var(--teal-light));}
+.tg input:checked+.sw::after{transform:translateX(20px);}
+.tg input:focus-visible+.sw{outline:3px solid var(--teal-light);outline-offset:2px;}
+.tg:has(input:checked){border-color:var(--teal-light);background:rgba(34,211,238,.08);}
+.start-info{color:#64748b;font-size:.9em;text-align:center;margin-bottom:22px;}
+.start-info span{color:var(--teal-light);font-weight:700;}
+.resume-box{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.12);border:1px solid #f59e0b;color:#fde68a;font-size:.9em;margin-bottom:22px;}
+.resume-box button{padding:7px 16px;border-radius:20px;border:0;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;}
+.resume-box .go{background:#f59e0b;color:#1c1203;}
+.resume-box .no{background:rgba(255,255,255,.12);color:#fde68a;margin-inline-start:6px;}
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(14,116,144,.6);}
+#quizWrapper{display:none;padding-top:95px;position:relative;z-index:1;}
+.sec-hdr{max-width:860px;margin:30px auto 4px;padding:0 18px;display:flex;align-items:center;gap:14px;scroll-margin-top:calc(var(--sh,110px) + 4px);}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .lbl{color:var(--teal-light);font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:rgba(14,116,144,.2);border:1px solid rgba(14,116,144,.4);padding:4px 14px;border-radius:20px;}
+.q-card{max-width:860px;margin:16px auto;padding:26px 30px;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.3);border-left:5px solid rgba(14,116,144,.3);transition:border-color .35s;animation:slideIn .3s ease both;scroll-margin-top:calc(var(--sh,110px) + 8px);}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;min-width:36px;height:36px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;}
+.type-tag{background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;border:1px solid #cbd5e1;}
+.q-fig{border-left:4px solid var(--teal);background:#ecfeff;color:#155e75;padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:14px;font-size:.9em;line-height:1.6;}
+.q-fig b{display:block;font-size:.8em;margin-bottom:2px;}
+.q-img{display:block;max-width:100%;max-height:340px;margin:0 auto 14px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:6px;}
+.q-text{font-size:1.05em;font-weight:600;color:#0f172a;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{padding:12px 18px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:.95em;text-align:left;background:#fff;color:#334155;transition:all .18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;}
+.opt::before{content:attr(data-letter);width:28px;height:28px;border-radius:50%;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:700;color:#64748b;flex-shrink:0;transition:all .18s;}
+.opt:hover:not(:disabled){border-color:var(--teal);background:#f0fdfa;transform:translateX(5px);}
+.opt:hover:not(:disabled)::before{background:var(--teal);border-color:var(--teal);color:#fff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#065f46;font-weight:600;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#7f1d1d;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.opt .otxt{flex:1;display:block;}
+.opt.correct .tr-o{color:#047857;}.opt.wrong .tr-o{color:#991b1b;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;line-height:1.7;display:none;}
+.q-feedback.correct{background:#f0fdf4;border-left:4px solid var(--green);color:#065f46;}
+.q-feedback.wrong{background:#fef2f2;border-left:4px solid var(--red);color:#7f1d1d;}
+.tr-q,.tr-o{display:none;direction:rtl;text-align:right;}
+.tr-q{background:#fffbeb;border-right:4px solid #f59e0b;color:#78350f;padding:8px 12px;border-radius:10px 0 0 10px;margin:-6px 0 14px;font-size:.92em;line-height:1.7;font-weight:500;}
+.tr-o{color:#64748b;font-size:.88em;font-weight:400;margin-top:1px;}
+body[data-trq="1"] .tr-q{display:block;}
+body[data-tro="1"] .tr-o{display:block;}
+.tabsrow{flex-basis:100%;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.tabsrow::-webkit-scrollbar{display:none;}
+.stab{padding:4px 12px;border-radius:16px;font-size:.75em;font-weight:600;white-space:nowrap;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#94a3b8;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.stab.active{background:rgba(34,211,238,.18);border-color:var(--teal-light);color:var(--teal-light);}
+.stab.warn{border-color:rgba(245,158,11,.5);color:#fcd34d;}
+.submit-wrap{max-width:860px;margin:26px auto;text-align:center;padding:0 20px;}
+.btn-submit{padding:16px 70px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-submit:hover{transform:translateY(-3px);}
+.btn-submit.locked{opacity:.55;}
+.submit-hint{color:#94a3b8;font-size:.85em;margin-top:10px;}
+.un-panel{max-width:860px;margin:26px auto 0;padding:18px 20px;border-radius:18px;background:rgba(245,158,11,.1);border:1px solid #f59e0b;color:#fde68a;text-align:right;}
+.un-panel.flash{animation:flash .6s 2;}
+@keyframes flash{50%{background:rgba(245,158,11,.38);}}
+.un-title{font-weight:600;margin-bottom:6px;}
+.un-grp{font-size:.8em;color:#fbbf24;font-weight:700;margin:12px 0 6px;}
+.un-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.un-chip{padding:5px 12px;border-radius:14px;border:1px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a;font-size:.85em;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.un-chip:hover{background:#f59e0b;color:#1c1203;}
+#mapOv{position:fixed;inset:0;background:rgba(5,10,25,.75);z-index:1200;display:none;align-items:flex-end;justify-content:center;}
+#mapSheet{background:#0f1f3a;border:1px solid rgba(14,116,144,.5);border-radius:20px 20px 0 0;width:100%;max-width:860px;max-height:80vh;overflow:auto;padding:20px;color:#e2e8f0;}
+.mhead{display:flex;justify-content:space-between;align-items:center;font-size:1.05em;}
+.mleg{display:flex;gap:14px;font-size:.8em;color:#94a3b8;margin:8px 0;}
+.mgrp{color:var(--teal-light);font-size:.8em;font-weight:700;margin:14px 0 8px;}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;}
+.mcell{height:42px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#cbd5e1;font-weight:700;cursor:pointer;font-family:inherit;}
+.mcell.ok{background:rgba(16,185,129,.25);border-color:#10b981;color:#6ee7b7;}
+.mcell.no{background:rgba(239,68,68,.25);border-color:#ef4444;color:#fca5a5;}
+#resultsBox{max-width:860px;margin:24px auto;padding:40px;background:rgba(255,255,255,.97);border-radius:24px;text-align:center;display:none;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+#resultsBox h2{font-family:'Playfair Display',serif;color:var(--navy);font-size:2em;margin-bottom:8px;}
+.score-ring{width:160px;height:160px;margin:20px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:12;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-center .big{font-size:2.4em;font-weight:900;color:var(--navy);font-family:'Playfair Display',serif;}
+.score-center .small{font-size:.8em;color:#64748b;}
+.result-msg{font-size:1.05em;color:#475569;margin:10px 0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px 6px;}
+.stat-card.c{background:#f0fdf4;border:2px solid #10b981;}
+.stat-card.w{background:#fef2f2;border:2px solid #ef4444;}
+.stat-card.p{background:#fffbeb;border:2px solid #f59e0b;}
+.stat-card.t{background:#ecfeff;border:2px solid #22d3ee;}
+.stat-card .num{font-size:1.8em;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-card.c .num{color:#10b981;}.stat-card.w .num{color:#ef4444;}.stat-card.p .num{color:#f59e0b;}.stat-card.t .num{color:#0891b2;}
+.stat-card .lbl{font-size:.8em;color:#64748b;margin-top:4px;}
+.btn-re,.btn-home,.btn-wrong{width:100%;padding:14px;border:none;border-radius:14px;font-size:1.05em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;transition:all .2s;}
+.btn-re{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;}
+.btn-wrong{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;}
+.btn-home{background:#f1f5f9;color:#475569;}
+.btn-re:hover,.btn-wrong:hover{transform:translateY(-2px);}.btn-home:hover{background:#e2e8f0;}
+.review-section{text-align:left;margin-top:24px;}
+.review-section h3{color:var(--navy);font-size:1.1em;margin-bottom:14px;font-family:'Playfair Display',serif;}
+.rev-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.rf{padding:6px 14px;border-radius:16px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-weight:600;font-size:.85em;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.rf.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+.rev-item{padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.6;}
+.rev-item.wrong{background:#fef2f2;border-left:4px solid var(--red);}
+.rev-item.right{background:#f0fdf4;border-left:4px solid var(--green);}
+.rev-item .rt{font-weight:700;margin-bottom:5px;color:#1e293b;}
+.rev-item .exp{color:#64748b;font-size:.9em;margin-top:5px;}
+.rev-item .yours{color:#b91c1c;font-weight:600;}
+.rev-item .right-ans{color:#047857;font-weight:600;}
+.rev-empty{color:#64748b;text-align:center;padding:14px;}
+button:focus-visible{outline:3px solid var(--teal-light);outline-offset:2px;}
+@media(max-width:600px){.start-card{padding:28px 20px}.start-card h1{font-size:1.7em}.q-card{padding:18px 14px;margin:12px 10px}#resultsBox{padding:24px 16px}.stats-grid{grid-template-columns:repeat(2,1fr)}.sticky{padding:8px 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-trq="0" data-tro="0">
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div class="sticky" id="stickyBar" style="display:none"><div class="sticky-inner">
+<div class="pill pill-q" id="sNum"></div><div class="pill pill-c" id="sC"></div><div class="pill pill-w" id="sW"></div><div class="pill pill-p" id="sP"></div><div class="pill pill-t" id="sT">⏱ 0:00</div>
+<div class="hbtns"><button class="hbtn" onclick="cycleTr()" aria-label="الترجمة">🌐</button><button class="hbtn" onclick="openMap()" aria-label="خريطة الأسئلة">🗺</button><button class="hbtn" onclick="goHome(true)" aria-label="الرئيسية">🏠</button></div>
+<div class="tabsrow" id="tabsRow"></div><div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+</div></div>
+<div id="startScreen"><div class="start-card">
+<span class="cross-icon">🔬</span>
+<h1>Histopathology</h1>
+<p class="subtitle">Basic Concepts · Biopsy &amp; Autopsy · Microscopy · Post-mortem Changes · Fixatives · Tissue Processing</p>
+<p class="by-line"><span class="by">By</span><span class="name">Heba Zaki</span></p>
+<div id="resumeBox"></div>
+<p class="section-label">اختر القسم</p>
+<div class="filter-group" id="catGroup"></div>
+<p class="section-label">خيارات الاختبار</p>
+<div class="toggles">
+<label class="tg"><span><strong>🔀 لخبطة ترتيب الأسئلة</strong><small>Shuffle questions (داخل كل قسم)</small></span><input type="checkbox" id="shQ"><span class="sw"></span></label>
+<label class="tg"><span><strong>🔁 لخبطة الاختيارات</strong><small>Shuffle answer choices</small></span><input type="checkbox" id="shO"><span class="sw"></span></label>
+<label class="tg"><span><strong>🌐 ترجمة السؤال للعربي</strong><small>Translate the question</small></span><input type="checkbox" id="trQ"><span class="sw"></span></label>
+</div>
+<p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+<button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+</div></div>
+<div id="mapOv"><div id="mapSheet"></div></div>
+<div id="quizWrapper"><div id="cardsContainer"></div>
+<div class="submit-wrap"><div class="un-panel" id="unPanel" style="display:none"></div>
+<button class="btn-submit" id="submitBtn" onclick="showResults()" style="margin-top:22px">عرض النتيجة</button></div></div>
+<div id="resultsBox"></div>
+<script>
+const ALL=[{"cat": "mcq", "n": 1, "q": "Histopathology is the science concerned with the ______ changes characteristic of a disease.", "opts": ["Gross anatomical", "Microscopic tissue", "Biochemical blood", "Genetic molecular"], "c": 1, "exp": "يختص علم الهستوباثولوجي بدراسة التغيرات المجهرية في الأنسجة المميزة للمرض.", "tq": "علم أمراض الأنسجة (Histopathology) هو العلم المختص بدراسة التغيرات ______ المميزة للمرض."},
+{"cat": "mcq", "n": 2, "q": "Cytopathology is the science concerned with the ______ microscopic changes characteristic of disease.", "opts": ["Cellular", "Macroscopic organ", "Vascular", "Nervous"], "c": 0, "exp": "يركز علم السيتوباثولوجي على التغيرات المجهرية الخلوية (على مستوى الخلية) المميزة للمرض.", "tq": "علم أمراض الخلايا (Cytopathology) هو العلم المختص بدراسة التغيرات المجهرية ______ المميزة للمرض."},
+{"cat": "mcq", "n": 3, "q": "Which of the following accurately defines a Tissue?", "opts": ["The smallest unit of a living body", "A large mass of similar cells that make up a part of an organism and perform a specific function", "A structure formed by different tissues such as the heart", "A group of organs performing a common system role"], "c": 1, "exp": "النسيج هو كتلة كبيرة من الخلايا المتشابهة التي تكوّن جزءًا من الكائن الحي وتؤدي وظيفة محددة.", "tq": "أي مما يلي يُعرّف النسيج (Tissue) تعريفًا دقيقًا؟"},
+{"cat": "mcq", "n": 4, "q": "Which of the following best describes a Biopsy?", "opts": ["Tissue obtained from the body after death", "Tissue obtained during life either by open surgery (excisional or incisional) or via endoscopy", "Examination of cells scraped from a surface only", "Gross description of a lesion with the naked eye"], "c": 1, "exp": "الخزعة (Biopsy) هي عينة نسيجية تُؤخذ أثناء الحياة إما بالجراحة المفتوحة (الاستئصالية أو الاقتطاعية) أو عن طريق المنظار.", "tq": "أي مما يلي يصف الخزعة (Biopsy) بأفضل صورة؟"},
+{"cat": "mcq", "n": 5, "q": "An Autopsy is defined as obtaining tissue for study:", "opts": ["During life via endoscopy", "During life via excisional surgery", "From the body after death", "Only from blood samples"], "c": 2, "exp": "الـ Autopsy هو فحص أو أخذ عينات نسيجية من الجسم بعد الوفاة.", "tq": "يُعرّف التشريح (Autopsy) بأنه الحصول على الأنسجة للدراسة:"},
+{"cat": "mcq", "n": 6, "q": "Gross pathology is the description of pathologic changes of the disease by:", "opts": ["Microscopic tools only", "Naked eye examination", "Electron microscopy", "Immunohistochemical staining"], "c": 1, "exp": "يعتمد الباثولوجي العياني على وصف التغيرات المرضية بالعين المجردة دون استخدام المجهر.", "tq": "الباثولوجي العياني (Gross pathology) هو وصف التغيرات المرضية للمرض عن طريق:"},
+{"cat": "mcq", "n": 7, "q": "Which of the following describes Microscopic pathology?", "opts": ["Description of changes by naked eye examination", "Description of pathologic changes of the cells or tissues by using microscopic tools", "Taking tissue samples after death", "Measuring biochemical markers in serum"], "c": 1, "exp": "الباثولوجي المجهري هو وصف التغيرات المرضية في الخلايا أو الأنسجة باستخدام الأدوات المجهرية.", "tq": "أي مما يلي يصف الباثولوجي المجهري (Microscopic pathology)؟"},
+{"cat": "mcq", "n": 8, "q": "A neoplasm (tumor) is characterized by an abnormal mass of tissue whose growth:", "opts": ["Stops immediately once the stimulus disappears", "Exceeds and is uncoordinated with that of normal tissues and persists after cessation of stimuli", "Is always normal and coordinated with surrounding cells", "Occurs only in non-living tissue"], "c": 1, "exp": "الورم هو كتلة نسيجية غير طبيعية يفوق نموها نمو الأنسجة الطبيعية ويكون غير متناسق معها ويستمر حتى بعد زوال المثير.", "tq": "يتميز الورم (Neoplasm) بأنه كتلة غير طبيعية من النسيج يكون نموها:"},
+{"cat": "mcq", "n": 9, "q": "Which pair represents the main categories of neoplastic lesions marked in the slide?", "opts": ["Acute and chronic", "Benign and malignant", "Biopsy and autopsy", "Epithelial and connective"], "c": 1, "exp": "تنقسم الآفات الورمية بشكل أساسي إلى أورام حميدة (Benign) وأورام خبيثة (Malignant).", "tq": "أي زوج يمثل التصنيفين الرئيسيين للآفات الورمية المحددة في الشريحة؟"},
+{"cat": "mcq", "n": 10, "q": "Which statement is true regarding the Light Microscope (LM) in histopathology?", "opts": ["It is rarely used compared to molecular sequencing", "It examines unstained tissues without any dyes", "It is the most commonly used apparatus in the lab and examines tissue after staining such as H&E", "It is used only for gross naked-eye inspection"], "c": 2, "exp": "الميكروسكوب الضوئي هو الجهاز الأكثر شيوعًا واستخدامًا في المختبر، ويُستخدم لفحص الأنسجة بعد صبغها مثل صبغة الهيماتوكسيلين والإيوسين (H&E).", "tq": "أي عبارة مما يلي صحيحة بخصوص الميكروسكوب الضوئي (LM) في علم أمراض الأنسجة؟"},
+{"cat": "mcq", "n": 11, "q": "Which of the following is a key feature of the Electron Microscope?", "opts": ["It is used only for gross naked-eye inspection", "It is used to study ultrastructural details of tissues and cells using ultrathin microsections (about 100 nm)", "It requires thicker paraffin sections stained only with H&E", "It has a lower resolving power than a light microscope"], "c": 1, "exp": "يُستخدم الميكروسكوب الإلكتروني لدراسة التفاصيل الدقيقة جدًا (Ultrastructural) للخلايا والأنسجة عبر مقاطع فائقة الرقة بسمك 100 نانومتر تقريبًا.", "tq": "أي مما يلي يُعد سمة أساسية للميكروسكوب الإلكتروني؟"},
+{"cat": "mcq", "n": 12, "q": "What is the working principle that increases the resolving power of an electron microscope to 50,000–100,000 times?", "opts": ["Using a beam of visible light", "Using an electron beam instead of light", "Using ultraviolet sunlight", "Using sound waves"], "c": 1, "exp": "يعتمد الميكروسكوب الإلكتروني على استخدام حزمة إلكترونية (Electron beam) بدلًا من الضوء لزيادة قوة التكبير والوضوح.", "tq": "ما هو مبدأ العمل الذي يزيد القدرة التحليلية للميكروسكوب الإلكتروني من 50,000 إلى 100,000 مرة؟"},
+{"cat": "mcq", "n": 13, "q": "Which of the following are the two types of electron microscopy?", "opts": ["Light microscopy and fluorescence microscopy", "Transmission electron microscopy (TEM) and scanning electron microscopy (SEM)", "Gross pathology and cytopathology", "Excisional biopsy and autopsy"], "c": 1, "exp": "ينقسم الميكروسكوب الإلكتروني إلى نوعين: النافذ (TEM) والماسح (SEM).", "tq": "أي مما يلي يمثل نوعي الميكروسكوب الإلكتروني؟"},
+{"cat": "mcq", "n": 14, "q": "Which statement correctly describes Transmission Electron Microscopy (TEM)?", "opts": ["It produces a three-dimensional image of the cell surface", "It helps visualize the cell's cytoplasm and organelles and produces a two-dimensional image", "It does not require ultrathin sections", "It is used only for naked-eye examination"], "c": 1, "exp": "يساعد TEM على رؤية سيتوبلازم الخلية وعضياتها الداخلية ويعطي صورة ثنائية الأبعاد (2D).", "tq": "أي عبارة مما يلي تصف الميكروسكوب الإلكتروني النافذ (TEM) بشكل صحيح؟"},
+{"cat": "mcq", "n": 15, "q": "What type of image and study is characteristic of Scanning Electron Microscopy (SEM)?", "opts": ["Two-dimensional image of internal nuclear pores only", "Three-dimensional image used in studying the cell surface", "Gross examination of whole organs without magnification", "Routine H&E staining of thick tissue blocks"], "c": 1, "exp": "يُستخدم SEM لدراسة سطح الخلية الخارجي وينتج صورة ثلاثية الأبعاد (3D).", "tq": "ما نوع الصورة والدراسة التي تميز الميكروسكوب الإلكتروني الماسح (SEM)؟"},
+{"cat": "mcq", "n": 16, "q": "What principle does Immunohistochemistry (IHC) rely on to identify specific proteins in a tissue section?", "opts": ["Naked-eye visual inspection of fresh tissue", "Specific binding of antibodies to antigens in biological tissues", "Heating tissue with strong acids to dissolve lipids", "Measuring body temperature after death"], "c": 1, "exp": "تعتمد تقنية IHC على الارتباط النوعي بين الأجسام المضادة (Antibodies) والمستضدات البروتينية (Antigens) داخل الأنسجة.", "tq": "ما المبدأ الذي تعتمد عليه الكيمياء النسيجية المناعية (IHC) للتعرف على بروتينات محددة في المقطع النسيجي؟"},
+{"cat": "mcq", "n": 17, "q": "Which precaution is essential during specimen collection to avoid tissue damage and post-mortem changes?", "opts": ["Squeezing and crushing the tissue gently with forceps", "Using a dull blade to tear the specimen slowly", "Collecting the sample as quickly as possible after death to avoid PM changes, without crushing, using a sharp scalpel", "Delaying collection for several days after death"], "c": 2, "exp": "يجب أخذ العينة بأسرع وقت بعد الوفاة لمنع التغيرات الرمية، ودون هرس أو عصر، مع استخدام مشرط حاد لتجنب تمزق النسيج.", "tq": "أي احتياط مما يلي ضروري أثناء جمع العينات لتجنب تلف الأنسجة والتغيرات بعد الوفاة؟"},
+{"cat": "mcq", "n": 18, "q": "Why should a collected tissue sample include both a part of the lesion and adjacent normal tissue?", "opts": ["To reduce the amount of fixative needed", "To help identify the organ", "To avoid washing the specimen", "To freeze every sample automatically"], "c": 1, "exp": "وجود نسيج طبيعي مجاور للآفة يساعد أخصائي الباثولوجي في التعرف على العضو الذي أُخذت منه العينة.", "tq": "لماذا يجب أن تحتوي العينة النسيجية المجمعة على جزء من الآفة المرضية مع نسيج طبيعي مجاور؟"},
+{"cat": "mcq", "n": 19, "q": "Which of the following is listed as a stage occurring shortly after death in the marked slide?", "opts": ["Corneal opacity or \"clouding\"", "Normal healing of surgical wounds", "Active blood circulation in the limbs", "Tissue fixation in glutaraldehyde"], "c": 0, "exp": "عتامة أو غباشة القرنية (Corneal opacity) من العلامات المبكرة التي تظهر بعد الوفاة بفترة وجيزة.", "tq": "أي مما يلي يُعد من المراحل التي تحدث بعد الوفاة بفترة قصيرة وفقًا للشريحة المحددة؟"},
+{"cat": "mcq", "n": 20, "q": "Which post-mortem change is defined as the steady reduction in body temperature following death until matching ambient temperature?", "opts": ["Rigor mortis", "Livor mortis", "Algor mortis", "Corneal opacity"], "c": 2, "exp": "Algor mortis هو انخفاض حرارة الجسم (التبريد) بعد الوفاة.", "tq": "أي تغير بعد الوفاة يُعرّف بأنه الانخفاض التدريجي في درجة حرارة الجسم بعد الوفاة حتى تتساوى مع درجة حرارة المحيط؟"},
+{"cat": "mcq", "n": 21, "q": "What characterizes Rigor mortis?", "opts": ["Settling of blood in the lower portion of the body", "Stiffness of the corpse's limbs making them difficult to move or manipulate", "Clouding of the cornea", "Increase in body temperature above normal"], "c": 1, "exp": "Rigor mortis هو تصلب أطراف الجثة وصعوبة تحريكها بعد الوفاة.", "tq": "ما الذي يميز التيبس الرمي (Rigor mortis)؟"},
+{"cat": "mcq", "n": 22, "q": "Livor mortis (dependent lividity) refers to:", "opts": ["Stiffening of skeletal muscles", "Settling of blood in the lower (dependent) portion of the body", "Loss of surface epithelium as an ulcer", "Coagulation of cellular proteins by a fixative"], "c": 1, "exp": "Livor mortis هو تجمع واستقرار الدم في الأجزاء السفلية من الجسم بفعل الجاذبية.", "tq": "يشير مصطلح Livor mortis (الزرقة الرمية) إلى:"},
+{"cat": "mcq", "n": 23, "q": "What is meant by Putrefaction?", "opts": ["Rapid penetration of fixative into tissue", "The beginning signs of decomposition", "Paleness occurring in the first 15–120 minutes after death", "Microscopic examination of stained cells"], "c": 1, "exp": "Putrefaction هي العلامات الأولى لبدء تحلل الجسم (Decomposition).", "tq": "ما المقصود بمصطلح Putrefaction؟"},
+{"cat": "mcq", "n": 24, "q": "What is the main purpose of rapid tissue penetration by a fixative according to the first marked principle?", "opts": ["To increase post-mortem decomposition", "To prevent post-mortem (PM) changes", "To dissolve all cellular proteins", "To avoid staining the tissue later"], "c": 1, "exp": "يخترق المثبت النسيج بسرعة لمنع التغيرات بعد الوفاة (PM changes)، كما يصلّب النسيج ويوقف عمل الإنزيمات.", "tq": "ما الهدف الرئيسي من الاختراق السريع للنسيج بواسطة المثبت وفقًا للمبدأ الأول المحدد؟"},
+{"cat": "mcq", "n": 25, "q": "What is the marked amount of fixative required relative to the volume of the specimen?", "opts": ["1 to 2 times the volume of the specimen", "15 to 20 times the volume of the specimen", "50 to 100 times the volume of the specimen", "Equal to half the volume of the specimen"], "c": 1, "exp": "يجب أن تكون كمية محلول المثبت مساوية لـ 15 إلى 20 ضعف حجم العينة.", "tq": "ما هي الكمية المحددة من المثبت المطلوبة بالنسبة لحجم العينة؟"},
+{"cat": "mcq", "n": 26, "q": "How is a 10% formalin solution prepared for tissue fixation according to the marked line?", "opts": ["Dissolving 90 ml of formalin in 10 ml of water", "Dissolving 10 ml of commercially available formalin in 90 ml of water", "Dissolving 40 ml of formalin in 60 ml of water", "Using pure undiluted 100% water"], "c": 1, "exp": "يُحضّر فورمالين 10% بإذابة 10 مل من الفورمالين التجاري في 90 مل من الماء.", "tq": "كيف يُحضّر محلول الفورمالين بتركيز 10% لتثبيت الأنسجة وفقًا للسطر المحدد؟"},
+{"cat": "mcq", "n": 27, "q": "Which solution is circled and marked with a checkmark at the top of the slide?", "opts": ["Glutaraldehyde 4%", "Bouin's fluid", "10% Neutral Buffered Formalin Solution", "Alcohol 70% only"], "c": 2, "exp": "المحلول المحدد هو 10% Neutral Buffered Formalin (NBF)، ويتميز بمنع تكون صبغة الفورمالين الحمضية.", "tq": "ما هو المحلول المحدد بدائرة وعلامة صح في أعلى الشريحة؟"},
+{"cat": "mcq", "n": 28, "q": "Which of the following values is circled in the preparation of this solution?", "opts": ["900 ml of distilled water, 4.0 g of NaH2PO4, and 6.5 g of Na2HPO4 (anhydrous)", "100 ml of water and 50 g of NaCl", "500 ml of ethanol and 2.0 g of picric acid", "10 ml of glutaraldehyde and 100 ml of oil"], "c": 0, "exp": "يُحضّر المحلول بإضافة 100 مل فورمالدهيد إلى 900 مل ماء مقطر مع 4.0 جم من NaH2PO4 و6.5 جم من Na2HPO4 اللامائي.", "tq": "أي من القيم التالية محددة بدوائر في طريقة تحضير هذا المحلول؟"},
+{"cat": "mcq", "n": 29, "q": "Which disadvantage of glutaraldehyde is circled in the slide?", "opts": ["It is cheap and volatile", "It penetrates the tissues slowly", "It stains tissues bright blue", "It cannot be used for electron microscopy"], "c": 1, "exp": "من عيوب الجلوتارالدهيد المحددة أنه يخترق الأنسجة ببطء (بالإضافة إلى ارتفاع تكلفته).", "tq": "أي عيب من عيوب الجلوتارالدهيد محدد بدائرة في الشريحة؟"},
+{"cat": "mcq", "n": 30, "q": "Which fixative is marked with a checkmark and underline at the top of the slide?", "opts": ["Bouin's Fluid (Picric acid)", "10% Neutral Buffered Formalin", "Glutaraldehyde", "Acetone"], "c": 0, "exp": "سائل بوان (Bouin's Fluid) يعتمد على حمض البكريك ويُستخدم لخزعات الكلى والخصية وإظهار الجليكوجين.", "tq": "ما هو المثبت المحدد بعلامة صح وخط تحته في أعلى الشريحة؟"},
+{"cat": "mcq", "n": 31, "q": "Which disadvantage of Bouin's fluid is circled in the slide?", "opts": ["It prevents staining of glycogen", "It is used only for gross autopsy", "Causes lysis of RBCs", "It evaporates too quickly to fix tissues"], "c": 2, "exp": "من عيوب سائل بوان المحددة بدائرة أنه يسبب تحلل كريات الدم الحمراء (Lysis of RBCs)، كما يجعل النسيج صلبًا وهشًا.", "tq": "أي عيب من عيوب سائل بوان محدد بدائرة في الشريحة؟"},
+{"cat": "mcq", "n": 32, "q": "Which of the following represents the correct sequential order of the first five steps in tissue processing?", "opts": ["Clearing → Fixation → Dehydration → Impregnation → Processing", "Fixation → Dehydration → Clearing → Processing → Impregnation", "Dehydration → Clearing → Fixation → Processing → Embedding", "Impregnation → Clearing → Dehydration → Fixation → Staining"], "c": 1, "exp": "الترتيب المرقّم من 1 إلى 5 في الشريحة هو: التثبيت (Fixation)، ثم نزع الماء (Dehydration)، ثم الترويق (Clearing)، ثم المعالجة (Processing)، ثم التشريب (Impregnation).", "tq": "أي مما يلي يمثل الترتيب المتسلسل الصحيح لأول خمس خطوات في معالجة الأنسجة؟"},
+{"cat": "mcq", "n": 33, "q": "What is dehydration, and why is it required before paraffin embedding?", "opts": ["Addition of water to tissue because paraffin dissolves easily in water", "Removal of water and fixative from tissue because paraffin wax is not miscible with water", "Staining the tissue with aqueous dyes before clearing", "Hardening the tissue using heated formaldehyde"], "c": 1, "exp": "نزع الماء هو إزالة الماء والمثبت من النسيج، وهو ضروري لأن شمع البارافين المستخدم في التشريب والطمر لا يمتزج مع الماء (not miscible with water).", "tq": "ما هو نزع الماء (Dehydration)، ولماذا يُعد ضروريًا قبل الطمر في شمع البارافين؟"},
+{"cat": "mcq", "n": 34, "q": "How is dehydration achieved to avoid tissue damage, and what is the standard alcohol sequence?", "opts": ["Placing tissue directly in 100% alcohol then diluting to 50%", "Placing tissue in graded alcohols starting with 70%, then 90–95%, and finally 100% alcohol", "Using pure xylene directly after formalin fixation", "Soaking tissue in distilled water for 24 hours"], "c": 1, "exp": "يتم نزع الماء باستخدام كحولات متدرجة التركيز لتجنب تلف الأنسجة، حيث يبدأ بتركيز 70%، ثم 90–95%، ثم 100%.", "tq": "كيف يتم تحقيق نزع الماء لتجنب تلف الأنسجة، وما هو التسلسل القياسي لتركيزات الكحول؟"},
+{"cat": "mcq", "n": 35, "q": "What should be the volume of the dehydrating agent compared to the tissue size?", "opts": ["Equal to the tissue size", "2 times more than tissue size", "10 times more than tissue size", "50 times more than tissue size"], "c": 2, "exp": "يجب أن يكون حجم الكحول (عامل نزع الماء) أكبر بـ 10 مرات من حجم العينة.", "tq": "كم يجب أن يكون حجم عامل نزع الماء مقارنة بحجم النسيج (العينة)؟"},
+{"cat": "mcq", "n": 36, "q": "How is impregnation defined in tissue processing?", "opts": ["Removal of water using graded ethanol", "Complete removal of the clearing reagents by substitution of paraffin or similar media filling empty spaces in the tissue and cells", "Cutting thin ribbons of tissue using a rotary microtome", "Mounting stained sections on glass slides"], "c": 1, "exp": "التشريب هو الإزالة الكاملة لعوامل الترويق واستبدالها بشمع البارافين ليملأ الفراغات داخل الأنسجة والخلايا.", "tq": "كيف يُعرّف التشريب (Impregnation) في معالجة الأنسجة؟"},
+{"cat": "mcq", "n": 37, "q": "At what oven temperature does impregnation with paraffin wax typically take place?", "opts": ["20–25°C", "37–40°C", "56–60°C", "80–90°C"], "c": 2, "exp": "يتم التشريب بشمع البارافين في فرن مسخن إلى 56–60 درجة مئوية حسب درجة انصهار الشمع المستخدم.", "tq": "عند أي درجة حرارة للفرن تتم عملية التشريب بشمع البارافين عادةً؟"},
+{"cat": "mcq", "n": 38, "q": "Which statement accurately describes paraffin wax as an embedding medium?", "opts": ["It is the most expensive and difficult medium to cut", "It is the simplest, most common, and best embedding medium used for routine tissue processing", "It is exclusively used for electron microscopy", "It cannot be stored for long periods"], "c": 1, "exp": "شمع البارافين هو أبسط وأكثر وأفضل وسط طمر شائع الاستخدام في المعالجة الروتينية للأنسجة.", "tq": "أي عبارة مما يلي تصف شمع البارافين كوسط للطمر بدقة؟"},
+{"cat": "mcq", "n": 39, "q": "What is the procedure of cutting prepared tissue blocks into thin strips called, and what instrument is used?", "opts": ["Clearing; performed using a water bath", "Section cutting; performed using an instrument called a Microtome", "Impregnation; performed using a drying oven", "Fixation; performed using fine pointed forceps"], "c": 1, "exp": "تقطيع المقاطع (Section cutting) هو تقطيع القوالب إلى شرائط رقيقة باستخدام جهاز الميكروتوم (Microtome).", "tq": "ماذا تسمى عملية تقطيع القوالب النسيجية المجهزة إلى شرائط رقيقة، وما هي الأداة المستخدمة لذلك؟"},
+{"cat": "mcq", "n": 40, "q": "In a Rotary Microtome (Minnot), which part moves and which part remains stationary during cutting?", "opts": ["The knife moves up and down while the block holder remains fixed", "The block holder moves up and down while the knife remains fixed", "Both the knife and block holder remain completely stationary", "The knife rotates continuously while the block moves horizontally"], "c": 1, "exp": "في الميكروتوم الدوار، تبقى السكين ثابتة في وضع أفقي بينما يتحرك حامل القالب (Block holder) لأعلى ولأسفل.", "tq": "في الميكروتوم الدوار (Rotary Microtome)، أي جزء يتحرك وأي جزء يبقى ثابتًا أثناء التقطيع؟"},
+{"cat": "mcq", "n": 41, "q": "Which tissues require a section adhesive to prevent detachment, and which is the most popular adhesive for routine use?", "opts": ["Routine H&E muscle sections;Agar is the most popular", "Brain, spinal cord, blood clot, and decalcified tissues; Mayer's glycerol albumin is the most popular", "Only fatty tissues; Gelatin is the most popular", "Skin biopsies; Pure water is the most popular adhesive"], "c": 1, "exp": "تتطلب أنسجة المخ والحبل الشوكي والجلطات الدموية والأنسجة منزوعة الكالسيوم مادة لاصقة لأنها تميل للانفصال، ويُعد زلال الجلسرين لماير (Mayer's glycerol albumin) الأكثر شيوعًا.", "tq": "أي أنسجة تتطلب مادة لاصقة لمنع انفصالها عن الشريحة، وما هي المادة اللاصقة الأكثر شيوعًا للاستخدام الروتيني؟"}];
+const CATS={mcq:"MCQ",tf:"True / False",match:"Matching"},KEY="histo-quiz-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let cat="all",S=null,timer=null,warned=false;
+const pool=()=>ALL.map((q,i)=>i).filter(i=>cat==="all"||ALL[i].cat===cat);
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clock=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clear=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+const right=i=>S.ans[i]===ALL[i].c;
+const done=()=>S.order.filter(i=>i in S.ans);
+function home(){
+  const keys=["all",...Object.keys(CATS).filter(k=>ALL.some(q=>q.cat===k))];
+  $("catGroup").innerHTML=keys.map(k=>`<button class="filter-btn${k===cat?" active":""}" onclick="cat='${k}';home()">${k==="all"?"الكل":CATS[k]} (${k==="all"?ALL.length:ALL.filter(q=>q.cat===k).length})</button>`).join("");
+  $("qCount").textContent=pool().length;
+  let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  $("resumeBox").innerHTML=o&&o.order?`<div class="resume-box"><span>عندك اختبار لسه ماخلصش (${Object.keys(o.ans).length}/${o.order.length})</span><span><button class="go" onclick="resume()">كمّل</button><button class="no" onclick="clear();home()">امسح</button></span></div>`:"";
+}
+function resume(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){return}open_()}
+function startQuiz(list){
+  let order=Array.isArray(list)?list.slice():pool();
+  if($("shQ").checked)order=Object.keys(CATS).flatMap(k=>mix(order.filter(i=>ALL[i].cat===k)));
+  const opt={};order.forEach(i=>{const a=ALL[i].opts.map((_,j)=>j);opt[i]=$("shO").checked?mix(a):a});
+  S={order,opt,ans:{},t:0};document.body.dataset.trq=$("trQ").checked?1:0;save();open_();
+}
+function open_(){
+  warned=false;$("startScreen").style.display=$("resultsBox").style.display="none";
+  $("quizWrapper").style.display=$("stickyBar").style.display="block";
+  $("unPanel").style.display="none";$("submitBtn").classList.remove("locked");
+  let last="",h="";
+  S.order.forEach(i=>{const q=ALL[i];
+    if(q.cat!==last){last=q.cat;h+=`<div class="sec-hdr" id="sec-${last}"><div class="line r"></div><span class="lbl">${CATS[last]}</span><div class="line"></div></div>`}
+    h+=`<div class="q-card" id="q${i}"><div class="q-header"><span class="q-num">${q.n}</span><span class="cat-tag">${CATS[q.cat]}</span></div><div class="q-text" dir="ltr">${esc(q.q)}</div>${q.tq?`<div class="tr-q">${esc(q.tq)}</div>`:""}<div class="opts" dir="ltr">${S.opt[i].map((j,p)=>`<button class="opt" data-letter="${"ABCD"[p]}" data-j="${j}" onclick="pick(${i},${j})"><span class="otxt">${esc(q.opts[j])}</span></button>`).join("")}</div><div class="q-feedback" dir="rtl"></div></div>`});
+  $("cardsContainer").innerHTML=h;
+  $("tabsRow").innerHTML=[...new Set(S.order.map(i=>ALL[i].cat))].map(k=>`<button class="stab active" onclick="$('sec-${k}').scrollIntoView({behavior:'smooth'})">${CATS[k]}</button>`).join("");
+  done().forEach(paint);stats();
+  document.body.style.setProperty("--sh",$("stickyBar").offsetHeight+"px");
+  $("quizWrapper").style.paddingTop=$("stickyBar").offsetHeight+"px";
+  clearInterval(timer);$("sT").textContent="⏱ "+clock(S.t);
+  timer=setInterval(()=>{S.t++;$("sT").textContent="⏱ "+clock(S.t);save()},1000);scrollTo(0,0);
+}
+function paint(i){
+  const card=$("q"+i),q=ALL[i],ok=right(i);
+  card.classList.add(ok?"answered-correct":"answered-wrong");
+  card.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const j=+b.dataset.j;if(j===q.c)b.classList.add("correct");else if(j===S.ans[i])b.classList.add("wrong")});
+  const f=card.querySelector(".q-feedback");f.className="q-feedback "+(ok?"correct":"wrong");f.style.display="block";
+  f.innerHTML=`<b>${ok?"✅ إجابة صحيحة":"❌ إجابة خاطئة"}</b><br><bdi>${esc(q.exp)}</bdi>`;
+}
+function pick(i,j){if(i in S.ans)return;S.ans[i]=j;paint(i);stats();save()}
+function stats(){
+  const d=done(),c=d.filter(right).length,n=S.order.length;
+  $("sNum").textContent=d.length+"/"+n;$("sC").textContent="✅ "+c;$("sW").textContent="❌ "+(d.length-c);
+  $("sP").textContent="📊 "+(d.length?Math.round(c/d.length*100):0)+"%";$("sFill").style.width=d.length/n*100+"%";
+}
+function cycleTr(){const b=document.body;b.dataset.trq=b.dataset.trq==="1"?0:1}
+function jump(i){$("mapOv").style.display="none";$("q"+i).scrollIntoView({behavior:"smooth"})}
+function openMap(){
+  $("mapSheet").innerHTML=`<div class="mhead"><b>خريطة الأسئلة</b><button class="hbtn" onclick="$('mapOv').style.display='none'">✕</button></div><div class="mleg"><span>🟩 صح</span><span>🟥 غلط</span><span>⬜ لسه</span></div><div class="mgrid">${S.order.map(i=>`<button class="mcell ${i in S.ans?(right(i)?"ok":"no"):""}" onclick="jump(${i})">${ALL[i].n}</button>`).join("")}</div>`;
+  $("mapOv").style.display="flex";
+}
+$("mapOv").onclick=e=>{if(e.target===$("mapOv"))$("mapOv").style.display="none"};
+function goHome(keep){
+  clearInterval(timer);if(keep)save();
+  $("quizWrapper").style.display=$("stickyBar").style.display=$("resultsBox").style.display="none";
+  $("startScreen").style.display="block";home();scrollTo(0,0);
+}
+function showResults(){
+  const left=S.order.filter(i=>!(i in S.ans));
+  if(left.length&&!warned){
+    warned=true;const p=$("unPanel");p.style.display="block";p.className="un-panel flash";
+    p.innerHTML=`<div class="un-title">لسه فاضل ${left.length} سؤال — دوس "عرض النتيجة" تاني لو عايز تنهي دلوقتي</div><div class="un-chips">${left.map(i=>`<button class="un-chip" onclick="jump(${i})">${ALL[i].n}</button>`).join("")}</div>`;
+    $("submitBtn").classList.add("locked");return;
+  }
+  clearInterval(timer);clear();
+  const n=S.order.length,c=done().filter(right).length,w=done().length-c,p=Math.round(c/n*100);
+  $("quizWrapper").style.display=$("stickyBar").style.display="none";
+  const box=$("resultsBox");box.style.display="block";
+  box.innerHTML=`<h2>النتيجة</h2><div class="score-ring"><svg width="160" height="160"><defs><linearGradient id="rg"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><circle class="ring-bg" cx="80" cy="80" r="70"/><circle class="ring-fg" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="${439.8*(1-p/100)}"/></svg><div class="score-center"><div class="big">${p}%</div><div class="small">${c}/${n}</div></div></div>
+<p class="result-msg">${p>=85?"ممتاز جدًا! 🌟":p>=65?"شغل كويس 👏":p>=50?"محتاج مراجعة بسيطة 💪":"راجع تاني وهتبقى أحسن 📚"}</p>
+<div class="stats-grid">${[["c",c,"صح"],["w",w,"غلط"],["p",n-c-w,"متساب"],["t",clock(S.t),"الوقت"]].map(x=>`<div class="stat-card ${x[0]}"><div class="num">${x[1]}</div><div class="lbl">${x[2]}</div></div>`).join("")}</div>
+<button class="btn-re" onclick="startQuiz(S.order)">🔄 إعادة الاختبار</button>${n-c?`<button class="btn-wrong" onclick="startQuiz(S.order.filter(i=>!right(i)))">❌ إعادة الغلط والمتساب (${n-c})</button>`:""}<button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+<div class="review-section"><h3>مراجعة الإجابات</h3><div class="rev-filters">${[["wrong","الغلط والمتساب"],["right","الصح"],["all","الكل"]].map(x=>`<button class="rf" data-f="${x[0]}" onclick="review('${x[0]}')">${x[1]}</button>`).join("")}</div><div id="revList"></div></div>`;
+  review("wrong");scrollTo(0,0);
+}
+function review(f){
+  document.querySelectorAll(".rf").forEach(b=>b.classList.toggle("active",b.dataset.f===f));
+  $("revList").innerHTML=S.order.filter(i=>f==="all"||right(i)===(f==="right")).map(i=>{const q=ALL[i];
+    return `<div class="rev-item ${right(i)?"right":"wrong"}"><div class="rt" dir="ltr">${q.n}. ${esc(q.q)}</div>${right(i)?"":`<div class="yours">✗ ${i in S.ans?esc(q.opts[S.ans[i]]):"—"}</div>`}<div class="right-ans">✓ ${esc(q.opts[q.c])}</div><div class="exp" dir="rtl">${esc(q.exp)}</div></div>`}).join("")||'<div class="rev-empty">مفيش أسئلة هنا</div>';
+}
+home();
+</script>
+</body>
+</html>
